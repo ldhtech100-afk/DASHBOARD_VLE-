@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2 class="mb-4">SMO: {{ cmo.name }}</h2>
+<div class="mb-4 d-flex justify-content-between align-items-center">
+    <div>
+        <a href="/" class="btn btn-outline-secondary">&larr; Back to Landing</a>
+        {% if cmo.sheet_link %}
+            <a href="{{ cmo.sheet_link }}" target="_blank" class="btn btn-primary ms-2">
+                <i class="bi bi-file-earmark-spreadsheet"></i> Open Google Sheet
+            </a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Missing VLEs Table -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <strong>Non-Compliant VLEs (Missing Report Today)</strong>
+            </div>
+            <div class="card-body p-0">
+                {% if missing_vles %}
+                    <div class="table-responsive">
+                        <table class="table table-striped mb-0">
+                            <thead>
+                                <tr>
+                                    <th>VLE Number</th>
+                                    <th>Mobile Number</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for vle in missing_vles %}
+                                <tr>
+                                    <td>{{ vle.vle_number }}</td>
+                                    <td>
+                                        {% if vle.mobile_number %}
+                                            <a href="tel:{{ vle.mobile_number }}" class="text-decoration-none">
+                                                {{ vle.mobile_number }}
+                                            </a>
+                                        {% else %}
+                                            <span class="text-muted">N/A</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="p-3">
+                        <p class="text-success mb-0 fw-bold">All VLEs have submitted their reports today!</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- VLE Performance List -->
+<div class="card mb-4">
+    <div class="card-header">
+        VLE Performance Today
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-striped mb-0">
+                <thead>
+                    <tr>
+                        <th>VLE Number</th>
+                        <th>Cards Issued Today</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in vle_performance %}
+                    <tr>
+                        <td>{{ item.name }}</td>
+                        <td>
+                            {% if item.count > 0 %}
+                                <span class="fw-bold text-success">{{ item.count }}</span>
+                            {% else %}
+                                <span class="text-muted">0</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Stats Tables -->
+<div class="row">
+    <!-- Top 3 Today -->
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header bg-light">Top 3 VLEs (Today)</div>
+            <ul class="list-group list-group-flush">
+                {% for vle in top_today %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    {{ vle.vle_number }}
+                    <span class="badge bg-primary rounded-pill">{{ vle.total }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    <!-- Top 3 Week -->
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header bg-light">Top 3 VLEs (This Week)</div>
+            <ul class="list-group list-group-flush">
+                {% for vle in top_week %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    {{ vle.vle_number }}
+                    <span class="badge bg-success rounded-pill">{{ vle.total }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    
+    <!-- Top 3 All Time -->
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header bg-light">Top 3 VLEs (Highest Issuance)</div>
+            <ul class="list-group list-group-flush">
+                {% for vle in top_all %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    {{ vle.vle_number }}
+                    <span class="badge bg-warning text-dark rounded-pill">{{ vle.total }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    <!-- Bottom 3 Week -->
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header bg-light">Bottom 3 VLEs (This Week)</div>
+            <ul class="list-group list-group-flush">
+                {% for vle in bottom_week %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    {{ vle.vle_number }}
+                    <span class="badge bg-secondary rounded-pill">{{ vle.total }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    
+     <!-- Bottom 3 All Time -->
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header bg-light">Bottom 3 VLEs (Least Issuance)</div>
+            <ul class="list-group list-group-flush">
+                {% for vle in bottom_all %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    {{ vle.vle_number }}
+                    <span class="badge bg-dark rounded-pill">{{ vle.total }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

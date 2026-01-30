@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2 class="mb-4">DC Dashboard <small class="text-muted">(District View)</small></h2>
+
+<!-- Metrics Row -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card text-white bg-primary mb-3">
+            <div class="card-header">Issued Today</div>
+            <div class="card-body">
+                <h3 class="card-title">{{ total_today }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-white bg-success mb-3">
+            <div class="card-header">Issued This Week</div>
+            <div class="card-body">
+                <h3 class="card-title">{{ total_week }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-white bg-info mb-3">
+            <div class="card-header">Issued This Month</div>
+            <div class="card-body">
+                <h3 class="card-title">{{ total_month }}</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Performance -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="alert alert-success">
+            <strong>Best Performing SDM:</strong> {{ best_sdm[0] }} ({{ best_sdm[1] }} cards)
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="alert alert-danger">
+            <strong>Lowest Performing SDM:</strong> {{ worst_sdm[0] }} ({{ worst_sdm[1] }} cards)
+        </div>
+    </div>
+</div>
+
+<!-- Non-Compliant Reporting (Drill-down) -->
+<div class="card mb-4 border-warning">
+    <div class="card-header bg-warning text-dark">
+        <strong>Non-Compliant Reporting Today (Drill-down)</strong>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>SDM Name</th>
+                        <th class="text-center">VLEs Not Reported</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in sdm_missing_stats %}
+                    <tr>
+                        <td>
+                            <a href="{{ url_for('sdm_dashboard', sdm_id=item.id) }}" class="text-decoration-none fw-bold text-dark">
+                                {{ item.name }}
+                            </a>
+                        </td>
+                        <td class="text-center">
+                            {% if item.missing_count > 0 %}
+                                <span class="badge bg-danger rounded-pill">{{ item.missing_count }}</span>
+                            {% else %}
+                                <span class="badge bg-success rounded-pill">0</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            <a href="{{ url_for('sdm_dashboard', sdm_id=item.id) }}" class="btn btn-sm btn-outline-primary">View SMO List &rarr;</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Chart -->
+<div class="card mb-4">
+    <div class="card-header">Total Cards Issued by SDM</div>
+    <div class="card-body">
+        <canvas id="sdmChart" style="max-height: 400px;"></canvas>
+    </div>
+</div>
+
+<!-- VLE Stats Tables -->
+<div class="row">
+    <!-- Top 3 Today -->
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header bg-light">Top 3 VLEs (Today)</div>
+            <ul class="list-group list-group-flush">
+                {% for vle in top_today %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    {{ vle.vle_number }}
+                    <span class="badge bg-primary rounded-pill">{{ vle.total }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    <!-- Top 3 Week -->
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header bg-light">Top 3 VLEs (This Week)</div>
+            <ul class="list-group list-group-flush">
+                {% for vle in top_week %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    {{ vle.vle_number }}
+                    <span class="badge bg-success rounded-pill">{{ vle.total }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    
+    <!-- Top 3 All Time -->
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header bg-light">Top 3 VLEs (All Time High)</div>
+            <ul class="list-group list-group-flush">
+                {% for vle in top_all %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    {{ vle.vle_number }}
+                    <span class="badge bg-warning text-dark rounded-pill">{{ vle.total }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    <!-- Bottom 3 Week -->
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header bg-light">Bottom 3 VLEs (This Week)</div>
+            <ul class="list-group list-group-flush">
+                {% for vle in bottom_week %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    {{ vle.vle_number }}
+                    <span class="badge bg-secondary rounded-pill">{{ vle.total }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    
+     <!-- Bottom 3 All Time -->
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header bg-light">Bottom 3 VLEs (All Time Low)</div>
+            <ul class="list-group list-group-flush">
+                {% for vle in bottom_all %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    {{ vle.vle_number }}
+                    <span class="badge bg-dark rounded-pill">{{ vle.total }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const ctx = document.getElementById('sdmChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: {{ graph_labels | tojson }},
+            datasets: [{
+                label: 'Total Cards Issued',
+                data: {{ graph_data | tojson }},
+                backgroundColor: 'rgba(54, 162, 235, 0.6)',
+                borderColor: 'rgba(54, 162, 235, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: { y: { beginAtZero: true } }
+        }
+    });
+</script>
+{% endblock %}

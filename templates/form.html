@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Submit Daily Record</h2>
+<form method="POST">
+    <div class="mb-3">
+        <label for="sdm_id" class="form-label">Select SDM</label>
+        <select class="form-select" id="sdm_id" onchange="loadCMOs()">
+            <option value="" selected disabled>Choose SDM...</option>
+            {% for sdm in sdms %}
+            <option value="{{ sdm.id }}">{{ sdm.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label for="cmo_id" class="form-label">Select CMO</label>
+        <select class="form-select" id="cmo_id" name="cmo_id" required disabled>
+            <option value="" selected disabled>Choose CMO...</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label for="vle_number" class="form-label">VLE Number</label>
+        <input type="text" class="form-control" id="vle_number" name="vle_number" required>
+        <div class="form-text">Enter unique VLE Number (e.g., VLE_1_1).</div>
+    </div>
+    
+    <div class="mb-3">
+        <label for="date" class="form-label">Date</label>
+        <input type="date" class="form-control" id="date" name="date" value="{{ today }}" required>
+    </div>
+    
+    <div class="mb-3">
+        <label for="cards_issued" class="form-label">Cards Issued Today</label>
+        <input type="number" class="form-control" id="cards_issued" name="cards_issued" min="0" required>
+    </div>
+    
+    <button type="submit" class="btn btn-primary">Submit Record</button>
+</form>
+
+{% if message %}
+<div class="alert alert-info mt-3" role="alert">
+  {{ message }}
+</div>
+{% endif %}
+
+<script>
+    function loadCMOs() {
+        const sdmId = document.getElementById('sdm_id').value;
+        const cmoSelect = document.getElementById('cmo_id');
+        
+        cmoSelect.innerHTML = '<option value="" selected disabled>Loading...</option>';
+        cmoSelect.disabled = true;
+        
+        if (sdmId) {
+            fetch(`/api/cmos/${sdmId}`)
+                .then(response => response.json())
+                .then(data => {
+                    cmoSelect.innerHTML = '<option value="" selected disabled>Choose CMO...</option>';
+                    data.forEach(cmo => {
+                        const option = document.createElement('option');
+                        option.value = cmo.id;
+                        option.textContent = cmo.name;
+                        cmoSelect.appendChild(option);
+                    });
+                    cmoSelect.disabled = false;
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    cmoSelect.innerHTML = '<option value="" selected disabled>Error loading CMOs</option>';
+                });
+        }
+    }
+</script>
+{% endblock %}

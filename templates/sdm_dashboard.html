@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2 class="mb-4">{{ sdm.name }} Dashboard</h2>
+<a href="/" class="btn btn-outline-secondary mb-4">&larr; Back to Landing</a>
+
+<!-- Alerts -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="alert alert-warning">
+            <h4 class="alert-heading">{{ total_missing_count }}</h4>
+            <p class="mb-0">Total VLEs have not submitted a report today.</p>
+        </div>
+    </div>
+</div>
+
+<!-- Missing VLEs Breakdown by SMO (Drill-down) -->
+<div class="card mb-4 border-danger">
+    <div class="card-header bg-danger text-white">
+        <strong>VLEs Missing Report Today (Grouped by SMO)</strong>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-striped mb-0">
+                <thead>
+                    <tr>
+                        <th>SMO Name</th>
+                        <th class="text-center">Missing Count</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in cmo_missing_stats %}
+                    <tr>
+                        <td>
+                            <a href="{{ url_for('cmo_dashboard', cmo_id=item.id) }}" class="text-decoration-none fw-bold text-dark">
+                                {{ item.name }}
+                            </a>
+                        </td>
+                        <td class="text-center">
+                            {% if item.missing_count > 0 %}
+                                <span class="badge bg-danger rounded-pill">{{ item.missing_count }}</span>
+                            {% else %}
+                                <span class="badge bg-success rounded-pill">0</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            <a href="{{ url_for('cmo_dashboard', cmo_id=item.id) }}" class="btn btn-sm btn-outline-danger">View VLE List &rarr;</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- VLE Stats Tables -->
+<div class="row">
+    <!-- Top 3 Today -->
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header bg-light">Top 3 VLEs (Today)</div>
+            <ul class="list-group list-group-flush">
+                {% for vle in top_today %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    {{ vle.vle_number }}
+                    <span class="badge bg-primary rounded-pill">{{ vle.total }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    <!-- Top 3 Week -->
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header bg-light">Top 3 VLEs (This Week)</div>
+            <ul class="list-group list-group-flush">
+                {% for vle in top_week %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    {{ vle.vle_number }}
+                    <span class="badge bg-success rounded-pill">{{ vle.total }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    
+    <!-- Top 3 All Time -->
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header bg-light">Top 3 VLEs (Highest Issuance)</div>
+            <ul class="list-group list-group-flush">
+                {% for vle in top_all %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    {{ vle.vle_number }}
+                    <span class="badge bg-warning text-dark rounded-pill">{{ vle.total }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    <!-- Bottom 3 Week -->
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header bg-light">Bottom 3 VLEs (This Week)</div>
+            <ul class="list-group list-group-flush">
+                {% for vle in bottom_week %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    {{ vle.vle_number }}
+                    <span class="badge bg-secondary rounded-pill">{{ vle.total }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    
+     <!-- Bottom 3 All Time -->
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header bg-light">Bottom 3 VLEs (Least Issuance)</div>
+            <ul class="list-group list-group-flush">
+                {% for vle in bottom_all %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    {{ vle.vle_number }}
+                    <span class="badge bg-dark rounded-pill">{{ vle.total }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}
